@@ -194,16 +194,21 @@
     <div class="wrap">
       <h2 data-t="dvT"></h2>
       <p class="sub" data-t="dvS"></p>
-      <form class="form" id="quote-form" novalidate>
+      <form class="form" id="quote-form" novalidate method="POST" action="https://formsubmit.co/Eli.k.tricite@gmail.com">
+        <input type="hidden" name="_subject" value="Devis / הצעת מחיר">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="_next" value="https://eli.ktricite.com/?envoye=1#devis">
         <div class="row">
-          <label><span data-t="fName"></span><input name="name" autocomplete="name"></label>
-          <label><span data-t="fPhone"></span><input name="phone" type="tel" autocomplete="tel" dir="ltr"></label>
+          <label><span data-t="fName"></span><input name="Nom" autocomplete="name"></label>
+          <label><span data-t="fPhone"></span><input name="Téléphone" type="tel" autocomplete="tel" dir="ltr"></label>
         </div>
+        <label><span data-t="fEmail"></span><input name="email" type="email" autocomplete="email" dir="ltr"></label>
         <div class="row">
-          <label><span data-t="fCity"></span><input name="city"></label>
-          <label><span data-t="fType"></span><select name="type" id="f-type"></select></label>
+          <label><span data-t="fCity"></span><input name="Ville"></label>
+          <label><span data-t="fType"></span><select name="Travaux" id="f-type"></select></label>
         </div>
-        <label><span data-t="fMsg"></span><textarea name="msg"></textarea></label>
+        <label><span data-t="fMsg"></span><textarea name="Détails"></textarea></label>
         <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
         <div class="send">
           <button type="submit" class="btn btn-call" id="f-submit" data-t="send"></button>
@@ -252,12 +257,12 @@ const T = {
     tag:"הנדסאי חשמל",
     m1:"ראשי", m2:"שירותים", m3:"בקשת הצעת מחיר", m4:"למי השירות", m5:"צור קשר",
     dvT:"בקשת הצעת מחיר", dvS:"מלאו את הפרטים ואלי יחזור אליכם בהקדם.",
-    fName:"שם מלא", fPhone:"טלפון", fCity:"עיר / שכונה", fType:"סוג העבודה", fMsg:"פרטים על העבודה",
+    fName:"שם מלא", fPhone:"טלפון", fEmail:"אימייל", errMail:"כתובת האימייל לא תקינה.", fCity:"עיר / שכונה", fType:"סוג העבודה", fMsg:"פרטים על העבודה",
     choose:"בחרו…", other:"אחר",
     send:"שליחת הבקשה", sending:"שולח…", sendWa:"או בוואטסאפ",
     errReq:"נא למלא שם וטלפון.", errNet:"השליחה נכשלה. נסו שוב או שלחו בוואטסאפ.",
     okT:"הבקשה נשלחה!", okP:"תודה, אלי יחזור אליכם בהקדם.",
-    qHead:"בקשת הצעת מחיר מהאתר", qName:"שם", qPhone:"טלפון", qCity:"עיר", qType:"סוג עבודה", qMsg:"פרטים",
+    qHead:"בקשת הצעת מחיר מהאתר", qName:"שם", qPhone:"טלפון", qEmail:"אימייל", qCity:"עיר", qType:"סוג עבודה", qMsg:"פרטים",
     h1:"הנדסאי חשמל<span>בירושלים</span>",
     lead:"כל עבודות החשמל, ייעוץ בשיפוץ, ליווי פרויקטים לקבלנים ולקוחות פרטיים.",
     wa:"וואטסאפ",
@@ -289,12 +294,12 @@ const T = {
     tag:"Technicien supérieur en électricité",
     m1:"Accueil", m2:"Services", m3:"Demander un devis", m4:"Pour qui", m5:"Contact",
     dvT:"Demander un devis", dvS:"Remplissez le formulaire, Eli vous recontacte rapidement.",
-    fName:"Nom complet", fPhone:"Téléphone", fCity:"Ville / quartier", fType:"Type de travaux", fMsg:"Détails des travaux",
+    fName:"Nom complet", fPhone:"Téléphone", fEmail:"E-mail", errMail:"L'adresse e-mail n'est pas valide.", fCity:"Ville / quartier", fType:"Type de travaux", fMsg:"Détails des travaux",
     choose:"Choisir…", other:"Autre",
     send:"Envoyer la demande", sending:"Envoi…", sendWa:"Ou par WhatsApp",
     errReq:"Merci d'indiquer votre nom et votre téléphone.", errNet:"L'envoi a échoué. Réessayez ou envoyez par WhatsApp.",
     okT:"Demande envoyée !", okP:"Merci, Eli vous recontacte très vite.",
-    qHead:"Demande de devis depuis le site", qName:"Nom", qPhone:"Téléphone", qCity:"Ville", qType:"Travaux", qMsg:"Détails",
+    qHead:"Demande de devis depuis le site", qName:"Nom", qPhone:"Téléphone", qEmail:"E-mail", qCity:"Ville", qType:"Travaux", qMsg:"Détails",
     h1:"Électricien<span>à Jérusalem</span>",
     lead:"Tous travaux d'électricité, conseil en rénovation et suivi de projets pour entrepreneurs et particuliers.",
     wa:"WhatsApp",
@@ -353,44 +358,41 @@ document.querySelectorAll(".lang button").forEach(b => b.onclick = () => setLang
 document.querySelectorAll(".js-open").forEach(b => b.onclick = () => document.body.classList.add("open"));
 document.querySelectorAll(".js-close").forEach(b => b.addEventListener("click", () => document.body.classList.remove("open")));
 
+const FIELD = { name:"Nom", phone:"Téléphone", email:"email", city:"Ville", type:"Travaux", msg:"Détails" };
 function quoteData(){
   const d = T[document.documentElement.lang] || T.he, f = document.getElementById("quote-form");
-  const v = k => f.elements[k].value.trim();
-  if (!v("name") || !v("phone")) { document.getElementById("f-err").textContent = d.errReq; return null; }
-  document.getElementById("f-err").textContent = "";
+  const v = k => f.elements[FIELD[k]].value.trim();
+  const err = document.getElementById("f-err");
+  if (!v("name") || !v("phone")) { err.textContent = d.errReq; return null; }
+  if (v("email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("email"))) { err.textContent = d.errMail; return null; }
+  err.textContent = "";
   return { d, f, v };
 }
 document.getElementById("f-wa").onclick = () => {
   const q = quoteData(); if (!q) return; const { d, v } = q;
   const lines = [d.qHead, "", `${d.qName}: ${v("name")}`, `${d.qPhone}: ${v("phone")}`];
+  if (v("email")) lines.push(`${d.qEmail}: ${v("email")}`);
   if (v("city")) lines.push(`${d.qCity}: ${v("city")}`);
   if (v("type")) lines.push(`${d.qType}: ${v("type")}`);
   if (v("msg")) lines.push(`${d.qMsg}: ${v("msg")}`);
   window.open(`https://wa.me/${CONTACT.phoneIntl}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank");
 };
-document.getElementById("quote-form").addEventListener("submit", async e => {
-  e.preventDefault();
-  const q = quoteData(); if (!q) return; const { d, f, v } = q;
-  if (f.elements._honey.value) return;
-  const btn = document.getElementById("f-submit"); btn.disabled = true; btn.textContent = d.sending;
-  const payload = {
-    _subject: `Devis / הצעת מחיר — ${v("name")}`, _template: "table", _captcha: "false",
-    [d.qName]: v("name"), [d.qPhone]: v("phone"),
-    [d.qCity]: v("city") || "-", [d.qType]: v("type") || "-", [d.qMsg]: v("msg") || "-"
-  };
-  try {
-    const r = await fetch(`https://formsubmit.co/ajax/${CONTACT.email}`, {
-      method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify(payload)
-    });
-    if (!r.ok) throw new Error(r.status);
-    f.querySelectorAll(".row, label, .send").forEach(el => el.hidden = true);
-    document.getElementById("f-ok").hidden = false;
-  } catch (err) {
-    document.getElementById("f-err").textContent = d.errNet;
-    btn.disabled = false; btn.textContent = d.send;
-  }
+document.getElementById("quote-form").addEventListener("submit", e => {
+  const q = quoteData();
+  if (!q || q.f.elements._honey.value) { e.preventDefault(); return; }
+  q.f.elements._subject.value = `Devis / הצעת מחיר — ${q.v("name")}`;
+  const btn = document.getElementById("f-submit"); btn.disabled = true; btn.textContent = q.d.sending;
 });
+window.addEventListener("pageshow", () => {
+  const btn = document.getElementById("f-submit"); btn.disabled = false;
+  btn.textContent = (T[document.documentElement.lang] || T.he).send;
+});
+if (new URLSearchParams(location.search).has("envoye")) {
+  const f = document.getElementById("quote-form");
+  f.querySelectorAll(".row, label, .send").forEach(el => el.hidden = true);
+  document.getElementById("f-ok").hidden = false;
+  history.replaceState(null, "", location.pathname + "#devis");
+}
 
 let start = "he";
 try { start = localStorage.getItem("lang") || "he"; } catch(e) {}
