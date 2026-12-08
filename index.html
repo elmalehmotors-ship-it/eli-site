@@ -194,11 +194,8 @@
     <div class="wrap">
       <h2 data-t="dvT"></h2>
       <p class="sub" data-t="dvS"></p>
-      <form class="form" id="quote-form" novalidate method="POST" action="https://formsubmit.co/Eli.k.tricite@gmail.com">
-        <input type="hidden" name="_subject" value="Devis / הצעת מחיר">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_captcha" value="false">
-        <input type="hidden" name="_next" value="https://eli.ktricite.com/?envoye=1#devis">
+      <form class="form" id="quote-form" name="devis" method="POST" data-netlify="true" netlify-honeypot="_honey" novalidate>
+        <input type="hidden" name="form-name" value="devis">
         <div class="row">
           <label><span data-t="fName"></span><input name="Nom" autocomplete="name"></label>
           <label><span data-t="fPhone"></span><input name="Téléphone" type="tel" autocomplete="tel" dir="ltr"></label>
@@ -377,22 +374,22 @@ document.getElementById("f-wa").onclick = () => {
   if (v("msg")) lines.push(`${d.qMsg}: ${v("msg")}`);
   window.open(`https://wa.me/${CONTACT.phoneIntl}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank");
 };
-document.getElementById("quote-form").addEventListener("submit", e => {
-  const q = quoteData();
-  if (!q || q.f.elements._honey.value) { e.preventDefault(); return; }
-  q.f.elements._subject.value = `Devis / הצעת מחיר — ${q.v("name")}`;
-  const btn = document.getElementById("f-submit"); btn.disabled = true; btn.textContent = q.d.sending;
+document.getElementById("quote-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const q = quoteData(); if (!q) return; const { d, f } = q;
+  if (f.elements._honey.value) return;
+  const btn = document.getElementById("f-submit"); btn.disabled = true; btn.textContent = d.sending;
+  try {
+    const r = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams(new FormData(f)).toString() });
+    if (!r.ok) throw new Error(r.status);
+    f.querySelectorAll(".row, label, .send").forEach(el => el.hidden = true);
+    document.getElementById("f-ok").hidden = false;
+  } catch (err) {
+    document.getElementById("f-err").textContent = d.errNet;
+    btn.disabled = false; btn.textContent = d.send;
+  }
 });
-window.addEventListener("pageshow", () => {
-  const btn = document.getElementById("f-submit"); btn.disabled = false;
-  btn.textContent = (T[document.documentElement.lang] || T.he).send;
-});
-if (new URLSearchParams(location.search).has("envoye")) {
-  const f = document.getElementById("quote-form");
-  f.querySelectorAll(".row, label, .send").forEach(el => el.hidden = true);
-  document.getElementById("f-ok").hidden = false;
-  history.replaceState(null, "", location.pathname + "#devis");
-}
 
 let start = "he";
 try { start = localStorage.getItem("lang") || "he"; } catch(e) {}
