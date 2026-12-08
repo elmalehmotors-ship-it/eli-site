@@ -106,6 +106,20 @@
   .form [hidden]{display:none !important}
   @media (max-width:560px){.form .row{grid-template-columns:1fr;gap:0}.form .send .btn{width:100%;justify-content:center}}
 
+  /* paiement devis */
+  .pay{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;max-width:760px}
+  .pay-amount{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .pay-amount b{font-size:2.4rem;font-weight:900;color:var(--navy);direction:ltr;unicode-bidi:embed}
+  .pay-amount small{color:var(--muted);font-weight:600}
+  .pay-note{color:var(--muted);margin-bottom:18px}
+  .pay-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+  .pay-btns .btn{flex-direction:column;align-items:flex-start;gap:2px;justify-content:center}
+  .pay-btns .btn small{font-weight:500;font-size:.85rem;opacity:.85}
+  .btn-gold{background:var(--gold);color:var(--navy)}
+  .pay-methods{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+  .pay-methods li{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.88rem;font-weight:700;direction:ltr}
+  .pay-foot{color:var(--muted);font-size:.9rem;margin-top:16px}
+  @media (max-width:560px){.pay-btns{grid-template-columns:1fr}}
   .float-wa{position:fixed;bottom:18px;inset-inline-start:18px;width:60px;height:60px;border-radius:50%;background:var(--green);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:20}
   .float-wa svg{width:32px;height:32px}
 
@@ -143,6 +157,7 @@
     <a href="#top" class="js-close" data-t="m1"></a>
     <a href="#services" class="js-close" data-t="m2"></a>
     <a href="#devis" class="js-close" data-t="m3"></a>
+    <a href="#payer" class="js-close" data-t="m6"></a>
     <a href="#pour-qui" class="js-close" data-t="m4"></a>
     <a href="#contact" class="js-close" data-t="m5"></a>
   </nav>
@@ -217,7 +232,27 @@
     </div>
   </section>
 
-  <section class="alt" id="contact">
+  <section class="alt" id="payer">
+    <div class="wrap">
+      <h2 data-t="payT"></h2>
+      <p class="sub" data-t="payS"></p>
+      <div class="pay">
+        <div class="pay-amount"><b class="js-pay-amount"></b><small data-t="payEx"></small></div>
+        <p class="pay-note" data-t="payNote"></p>
+        <div class="pay-btns">
+          <a class="btn btn-call js-pay-il" target="_blank" rel="noopener"><span data-t="payIl"></span><small data-t="payIlS"></small></a>
+          <a class="btn btn-gold js-pay-intl" target="_blank" rel="noopener"><span data-t="payIntl"></span><small data-t="payIntlS"></small></a>
+        </div>
+        <ul class="pay-methods" aria-label="Moyens de paiement">
+          <li>💳 Visa</li><li>💳 Mastercard</li><li>💳 Amex</li><li>💳 Isracard</li><li>💳 Diners</li>
+          <li>bit</li><li>PayBox</li><li>Apple Pay</li><li>Google Pay</li><li>PayPal</li>
+        </ul>
+        <p class="pay-foot" data-t="payFoot"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
     <div class="wrap">
       <h2 data-t="ctT"></h2>
       <p class="sub" data-t="ctS"></p>
@@ -247,12 +282,30 @@ const CONTACT = {
   email:     "Eli.k.tricite@gmail.com"
 };
 
-const ICONS = ["⚡","🗄️","🔌","🚗","💡","☀️","📦","🏗️","🎓","🛠️"];
+/* ====== Paiement des devis ======
+   Collez ici les liens de paiement d'Eli :
+   - israel : lien Grow (carte bancaire, bit, Apple Pay… en ₪)
+   - intl   : lien PayPal (carte bancaire / PayPal en € ou $)
+   Tant qu'un lien est vide, le bouton ouvre WhatsApp pour demander le lien de paiement. */
+const PAY = {
+  israel: "",
+  intl:   "",
+  exampleAmount: "300 ₪"
+};
+
+const ICONS =["⚡","🗄️","🔌","🚗","💡","☀️","📦","🏗️","🎓","🛠️"];
 
 const T = {
   he: {
     tag:"הנדסאי חשמל",
-    m1:"ראשי", m2:"שירותים", m3:"בקשת הצעת מחיר", m4:"למי השירות", m5:"צור קשר",
+    m1:"ראשי", m2:"שירותים", m3:"בקשת הצעת מחיר", m4:"למי השירות", m5:"צור קשר", m6:"תשלום הצעת מחיר",
+    payT:"תשלום הצעת מחיר", payS:"קיבלתם הצעת מחיר? אפשר לשלם כאן בצורה מאובטחת.",
+    payEx:"לדוגמה – הצעת מחיר", payNote:"הזינו את הסכום שמופיע בהצעת המחיר שלכם. אפשר לשלם מקדמה או את מלוא הסכום.",
+    payIl:"תשלום בישראל (₪)", payIlS:"כרטיס אשראי · bit · Apple Pay · עד 12 תשלומים",
+    payIntl:"תשלום מחו״ל (€ / $)", payIntlS:"כרטיס אשראי · PayPal",
+    payFoot:"קבלה נשלחת אוטומטית לאחר התשלום.",
+    payWaIl:"שלום אלי, אני רוצה לשלם את הצעת המחיר. אפשר לקבל קישור לתשלום?",
+    payWaIntl:"שלום אלי, אני רוצה לשלם את הצעת המחיר מחו״ל (כרטיס אשראי / PayPal). אפשר לקבל קישור לתשלום?",
     dvT:"בקשת הצעת מחיר", dvS:"מלאו את הפרטים ואלי יחזור אליכם בהקדם.",
     fName:"שם מלא", fPhone:"טלפון", fEmail:"אימייל", errMail:"כתובת האימייל לא תקינה.", fCity:"עיר / שכונה", fType:"סוג העבודה", fMsg:"פרטים על העבודה",
     choose:"בחרו…", other:"אחר",
@@ -289,7 +342,14 @@ const T = {
   },
   fr: {
     tag:"Technicien supérieur en électricité",
-    m1:"Accueil", m2:"Services", m3:"Demander un devis", m4:"Pour qui", m5:"Contact",
+    m1:"Accueil", m2:"Services", m3:"Demander un devis", m4:"Pour qui", m5:"Contact", m6:"Payer un devis",
+    payT:"Payer un devis", payS:"Vous avez reçu un devis ? Réglez-le ici en toute sécurité.",
+    payEx:"exemple de devis", payNote:"Indiquez le montant de votre devis. Vous pouvez payer un acompte ou la totalité.",
+    payIl:"Paiement en Israël (₪)", payIlS:"Carte bancaire · bit · Apple Pay · jusqu'à 12 fois",
+    payIntl:"Paiement international (€ / $)", payIntlS:"Carte bancaire · PayPal",
+    payFoot:"Un reçu vous est envoyé automatiquement après le paiement.",
+    payWaIl:"Bonjour Eli, je souhaite payer mon devis. Pouvez-vous m'envoyer le lien de paiement ?",
+    payWaIntl:"Bonjour Eli, je souhaite payer mon devis depuis l'étranger (carte bancaire / PayPal). Pouvez-vous m'envoyer le lien de paiement ?",
     dvT:"Demander un devis", dvS:"Remplissez le formulaire, Eli vous recontacte rapidement.",
     fName:"Nom complet", fPhone:"Téléphone", fEmail:"E-mail", errMail:"L'adresse e-mail n'est pas valide.", fCity:"Ville / quartier", fType:"Type de travaux", fMsg:"Détails des travaux",
     choose:"Choisir…", other:"Autre",
@@ -341,6 +401,9 @@ function setLang(l){
   document.getElementById("f-err").textContent = "";
   const wa = `https://wa.me/${CONTACT.phoneIntl}?text=${encodeURIComponent(d.waMsg)}`;
   document.querySelectorAll(".js-wa").forEach(a => a.href = wa);
+  const waTo = msg => `https://wa.me/${CONTACT.phoneIntl}?text=${encodeURIComponent(msg)}`;
+  document.querySelectorAll(".js-pay-il").forEach(a => a.href = PAY.israel || waTo(d.payWaIl));
+  document.querySelectorAll(".js-pay-intl").forEach(a => a.href = PAY.intl || waTo(d.payWaIntl));
   document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.l === l));
   try { localStorage.setItem("lang", l); } catch(e) {}
 }
@@ -349,6 +412,7 @@ document.querySelectorAll(".js-tel").forEach(a => a.href = "tel:+" + CONTACT.pho
 document.querySelectorAll(".js-mail").forEach(a => a.href = "mailto:" + CONTACT.email);
 document.querySelectorAll(".js-phone-txt").forEach(s => s.textContent = CONTACT.phoneShow);
 document.querySelectorAll(".js-mail-txt").forEach(s => s.textContent = CONTACT.email);
+document.querySelectorAll(".js-pay-amount").forEach(s => s.textContent = PAY.exampleAmount);
 document.getElementById("y").textContent = new Date().getFullYear();
 document.querySelectorAll(".lang button").forEach(b => b.onclick = () => setLang(b.dataset.l));
 
